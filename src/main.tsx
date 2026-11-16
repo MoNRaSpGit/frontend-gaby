@@ -5,6 +5,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { App } from "./app/App";
 import { AppUpdateNotice } from "./shared/components/AppUpdateNotice";
+import { ServiceNotice } from "./shared/components/ServiceNotice";
 import "./styles/global.css";
 
 const Router = import.meta.env.MODE === "github-pages" ? HashRouter : BrowserRouter;
@@ -18,6 +19,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <Router>
+      <ServiceNotice appPath="gaby" />
       <App />
       <AppUpdateNotice />
       <ToastContainer

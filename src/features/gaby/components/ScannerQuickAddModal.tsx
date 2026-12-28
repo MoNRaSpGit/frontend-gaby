@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { fetchSuggestedName } from "../gaby.api";
 import { useEscapeToCancel } from "../hooks/useEscapeToCancel";
 import { sanitizePriceInput } from "../services/gaby.priceInput";
 
@@ -15,6 +16,7 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
   const [stockInput, setStockInput] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [suggestedName, setSuggestedName] = useState<string | null>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -30,6 +32,20 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
     }, 0);
     return () => window.clearTimeout(timeoutId);
   }, []);
+
+  // Base general (28/12/2026): si el codigo ya lo conoce otro comercio, se sugiere el nombre (se puede cambiar).
+  // El precio lo pone siempre la persona. Si no hay sugerencia o falla, todo sigue como antes.
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSuggestedName(barcode).then((suggestion) => {
+      if (cancelled || !suggestion) return;
+      setSuggestedName(suggestion);
+      setName((current) => current || suggestion);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [barcode]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,6 +110,7 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
               disabled={isSubmitting}
               autoComplete="off"
             />
+            {suggestedName && name === suggestedName ? <small className="gaby-enter-hint">Nombre sugerido (otros comercios lo cargaron asi). Podes cambiarlo.</small> : null}
           </label>
 
           <label className="gaby-modal-field">
